@@ -191,7 +191,7 @@ chown -R 33:33 /mnt/user/appdata/memelord
 
 Then restart the MemeLord docker container via the UI.
 
-![image](https://github.com/user-attachments/assets/75740a24-5f74-4b41-87d0-3ea1b74f86eb)
+<img width="890" height="427" alt="image" src="https://github.com/user-attachments/assets/d645e832-1004-44b9-9765-a2c34c3a9564" />
 
 Afterwards, MemeLord will be available on `http://<UNRAID-IP>:8000`.
 
@@ -201,4 +201,4 @@ The default admin password is auto-generated.
 
 Just inspect the container logs and you will find them.
 
-![image](https://github.com/user-attachments/assets/5458574b-155f-49c4-a810-87d78e5b9e8b)
+<img width="733" height="310" alt="image" src="https://github.com/user-attachments/assets/13b4659f-7b01-42e3-9f64-a94bfc3fda60" />
