@@ -159,3 +159,46 @@ docker compose logs -f
 You can use the environment variable `DEBUG` and set it to `True`.
 
 This way, if the Django web application is browsable, you will receive helpful debug messages in the browser in case something goes wrong.
+
+# Unraid Installation
+
+For Unraid users there exists an official community app published by LRVT.
+
+The template XML can be found [here](https://github.com/l4rm4nd/unraid-templates/tree/main/memelord).
+
+## Install MemeLord
+
+Choose the community app provided by LRVT and click `Install`. 
+
+Then:
+
+1. Ensure the latest MemeLord tag is defined at `Repository`.
+2. Fill out your UNRAID IP or subdomain in the `DOMAIN` environment variable.
+
+Afterwards, click `APPLY` to spawn the Docker container. This will pull the Docker image and start the container.
+
+### Fix Permission Errors
+
+The container will fail to start due to permission issues. That is normal on Unraid OS. 
+
+To fix these permission issues, you have to adjust the share permissions and make the `www-data` user with UID/GID 33 an owner. 
+
+Log into Unraid, spawn a terminal shell as root via the UI and execute this command:
+
+````
+chown -R 33:33 /mnt/user/appdata/memelord
+````
+
+Then restart the MemeLord docker container via the UI.
+
+![image](https://github.com/user-attachments/assets/75740a24-5f74-4b41-87d0-3ea1b74f86eb)
+
+Afterwards, MemeLord will be available on `http://<UNRAID-IP>:8000`.
+
+### Obtain Login Credentials
+
+The default admin password is auto-generated.
+
+Just inspect the container logs and you will find them.
+
+![image](https://github.com/user-attachments/assets/5458574b-155f-49c4-a810-87d78e5b9e8b)
