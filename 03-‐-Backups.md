@@ -18,7 +18,7 @@ The Django admin panel provides a convenient way to export uploaded media files 
 
 ## Creating a Backup
 
-1. Navigate to the Media section in the Django admin panel
+1. Navigate to the Media section in the Django admin panel at `/admin/myapp/media/`
 2. Select the media items you want to backup (or use "Select all" to backup everything)
 3. Choose "Download selected media as ZIP (with JSON metadata)" from the Actions dropdown
 4. Click "Go"
