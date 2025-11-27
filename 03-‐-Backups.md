@@ -23,7 +23,7 @@ The Django admin panel provides a convenient way to export uploaded media files 
 3. Choose "Download selected media as ZIP (with JSON metadata)" from the Actions dropdown
 4. Click "Go"
 
-The downloaded media_backup.zip will contain:
+The downloaded `media_backup.zip` will contain:
 - All media files organized in their original folder structure (memes/user_X/...)
 - A metadata.json file with all database records for the selected media
 
