@@ -73,7 +73,7 @@ cd /app
 python3 manage.py loaddata /app/media/metadata.json
 ```
 
-## Important Notes
+### Important Notes
 
 - Order matters: Always import users before importing media metadata, as media records reference user accounts
 - Tip: If you are also using Tags and Albums, export and import those before the media:
