@@ -108,6 +108,12 @@ The following command should fix permission issues:
 sudo chown -R 33:33 ./volume-data/*
 ````
 
+# Storage Providers
+
+MemeLord supports various storage providers. The default is `local`, which stores uploaded files onto the filesystem. 
+
+Other options like S3, FTP, SSH are documented [here](https://github.com/l4rm4nd/MemeLord/blob/main/STORAGE_BACKENDS.md).
+
 # Reverse Proxy
 
 The container exposes an unencrypted HTTP web service on TCP/8000. You can freely proxy to it. No specific setup required. Though, subdomain routing is recommended over path-related routing.
