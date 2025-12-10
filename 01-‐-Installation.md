@@ -114,6 +114,9 @@ MemeLord supports various storage providers. The default is `local`, which store
 
 Other options like S3, Dropbox, SFTP and more are documented [here](https://github.com/l4rm4nd/MemeLord/blob/main/STORAGE_BACKENDS.md).
 
+> [!WARNING]
+> Depending on your storage provider used, you may want to use the `CSP_IMG_SRC_EXTRA` env to whitelist additional CSP IMG sources.
+
 # Reverse Proxy
 
 The container exposes an unencrypted HTTP web service on TCP/8000. You can freely proxy to it. No specific setup required. Though, subdomain routing is recommended over path-related routing.
