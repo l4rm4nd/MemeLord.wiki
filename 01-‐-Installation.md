@@ -112,7 +112,7 @@ sudo chown -R 33:33 ./volume-data/*
 
 MemeLord supports various storage providers. The default is `local`, which stores uploaded files onto the filesystem. 
 
-Other options like S3, FTP, SSH are documented [here](https://github.com/l4rm4nd/MemeLord/blob/main/STORAGE_BACKENDS.md).
+Other options like S3, Dropbox, SFTP and more are documented [here](https://github.com/l4rm4nd/MemeLord/blob/main/STORAGE_BACKENDS.md).
 
 # Reverse Proxy
 
