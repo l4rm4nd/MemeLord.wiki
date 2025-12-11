@@ -91,6 +91,11 @@ Within this directory on your server, you will find:
 
 - The media files you have uploaded
 
+> [!NOTE]
+> If you use a different storage provider than `local`, the uploaded media is stored at the storage provider.
+>
+> For `s3`, the data persists on the configured S3 bucket (e.g. on AWS or your Minio instance)
+
 ## Permissions
 
 The container runs as low-privileged `www-data` user with UID/GID `33`. 
@@ -142,7 +147,7 @@ docker compose logs -f
 
 You can use the environment variable `DEBUG` and set it to `True`.
 
-This way, if the Django web application is browsable, you will receive helpful debug messages in the browser in case something goes wrong.
+This way, if the Django web application is browsable, you will receive helpful debug messages in the browser in case something goes wrong. Also, the STDOUT Docker container logs will be more verbose and contain helpful debug information.
 
 # Unraid Installation
 
