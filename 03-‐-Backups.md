@@ -1,20 +1,25 @@
 # General Backup Strategy
-The `./volume-data/` Docker bind mount volume holds all application data.
+The `./volume-data/` Docker bind mount volume typically holds all application data.
 
 Within this bind mount directory, you will typically find:
 
 - The `/database/db.sqlite3` file if `sqlite3` is used as database engine (default)
 - The `/database/psql/` directory, which holds your PostgreSQL database data if `postgres` is used as database engine
-- The `/media/` directory, which holds your uploaded media (images, videos)
+- The `/media/` directory, which holds your uploaded media (images, videos) if `local` storage provider is used (default)
 
 Therefore, by backing up this bind mount volume, all application data is saved.
+
+> [!NOTE]
+> If you use a different storage provider than `local`, the uploaded media is stored at the storage provider.
+>
+> For `s3`, the data persists on the configured S3 bucket (e.g. on AWS or your Minio instance)
 
 > [!WARNING]
 > Read the official [SQLite3 documentation](https://sqlite.org/backup.html) or [PostgreSQL documentation](https://www.postgresql.org/docs/current/backup.html) regarding backups.
 
 # Backups via Admin Panel
 
-The Django admin panel provides a convenient way to export uploaded media files with their metadata.
+The Django admin panel provides a convenient way to export uploaded media files with their metadata as ZIP.
 
 ## Creating a Backup
 
