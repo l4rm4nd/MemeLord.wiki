@@ -22,7 +22,9 @@ You can log into MemeLord using your superuser `admin` account and create new us
 
 # Create Admin Users
 
-Via the HTTP admin portal or via CLI.
+You can log into MemeLord using your superuser `admin` account and create new users in the admin panel. In case you want to create a new superuser, please tick the corresponding checkboxes `Staff status` and `Superuser status`.
+
+Alternatively, you can create new admins via CLI:
 
 ````
 # exec into container
