@@ -1,88 +1,207 @@
-# General Backup Strategy
-The `./volume-data/` Docker bind mount volume typically holds all application data.
+## General Backup Strategy
 
-Within this bind mount directory, you will typically find:
+The `./volume-data/` Docker bind mount volume contains all critical application data.
 
-- The `/database/db.sqlite3` file if `sqlite3` is used as database engine (default)
-- The `/database/psql/` directory, which holds your PostgreSQL database data if `postgres` is used as database engine
-- The `/media/` directory, which holds your uploaded media (images, videos) if `local` storage provider is used (default)
+### What's in the Volume?
 
-Therefore, by backing up this bind mount volume, all application data is saved.
+Within the bind mount directory, you will find:
+
+- **`/database/db.sqlite3`** - SQLite database file (if using `sqlite3` engine - default)
+- **`/database/psql/`** - PostgreSQL data directory (if using `postgres` engine)
+- **`/media/`** - Uploaded media files (images, videos) (if using `local` storage - default)
+
+> [!TIP]
+> By backing up the entire `./volume-data/` directory, you preserve all application data in one go.
+
+### External Storage Considerations
 
 > [!NOTE]
-> If you use a different storage provider than `local`, the uploaded media is stored at the storage provider.
->
-> For `s3`, the data persists on the configured S3 bucket (e.g. on AWS or your Minio instance)
+> If you use a different storage provider than `local`, uploaded media is stored externally:
+> - **S3**: Data persists on your configured S3 bucket (AWS S3, MinIO, etc.)
+> - **Azure/GCS/Dropbox**: Data stored on respective cloud platforms
+> 
+> In these cases, you only need to backup the database, as media files are already stored remotely.
+
+### Database-Specific Backup Warnings
 
 > [!WARNING]
-> Read the official [SQLite3 documentation](https://sqlite.org/backup.html) or [PostgreSQL documentation](https://www.postgresql.org/docs/current/backup.html) regarding backups.
+> For production databases, follow official backup procedures:
+> - **SQLite3**: [Official SQLite Backup Documentation](https://sqlite.org/backup.html)
+> - **PostgreSQL**: [Official PostgreSQL Backup Documentation](https://www.postgresql.org/docs/current/backup.html)
 
-# Backups via Admin Panel
+---
 
-The Django admin panel provides a convenient way to export uploaded media files with their metadata as ZIP.
+## Backups via Admin Panel
 
-## Creating a Backup
+The Django admin panel provides a convenient export feature that creates a complete, portable backup of selected media with all related data.
 
-1. Navigate to the Media section in the Django admin panel at `/admin/myapp/media/`
-2. Select the media items you want to backup (or use "Select all" to backup everything)
-3. Choose "Download selected media as ZIP (with JSON metadata)" from the Actions dropdown
-4. Click "Go"
+### What Gets Exported?
 
-The downloaded `media_backup.zip` will contain:
-- All media files organized in their original folder structure (memes/user_X/...)
-- A metadata.json file with all database records for the selected media
+The export creates a single ZIP file containing:
+
+- **`media/`** - All media files in their original folder structure (`memes/user_X/...`)
+- **`fixtures/`** - Complete database fixtures in JSON format:
+  - `groups.json` - User groups and permissions
+  - `users.json` - User accounts (passwords excluded for security)
+  - `tags.json` - All tags associated with the selected media
+  - `media.json` - Media records with metadata and relationships
+  - `comments.json` - All comments on the selected media
+- **`README.md`** - Detailed restoration instructions
+- **`summary.json`** - Backup statistics and metadata
+
+### Creating a Backup
+
+**Step 1:** Navigate to the Media admin section
+```
+https://your-domain.com/admin/myapp/media/
+```
+
+**Step 2:** Select the media items you want to backup
+- Use checkboxes to select specific items
+- Or click "Select all" in the top-left to backup everything (recommended)
+
+**Step 3:** Execute the backup action
+1. Open the **Actions** dropdown menu
+2. Select **"Download selected media as ZIP (with all fixtures)"**
+3. Click **"Go"**
+
+**Step 4:** Save the downloaded file
+- The file will be named `memeloard_backup.zip`
+- Store it securely in your backup location
+
+> [!TIP]
+> This backup method works with **all storage backends** (local, S3, Azure, GCS, SFTP, Dropbox, FTP).
+> The export will fetch files from your configured storage and bundle them in the ZIP.
+
+---
 
 ## Restoring a Backup
 
-To restore media to a new MemeLord instance, follow these steps in order:
+Follow these steps to restore a backup to a new or existing MemeLoard instance.
 
-### Step 0: Exec into the MemeLord container
+### Prerequisites
+
+- A running MemeLoard instance (Docker container or standalone)
+- The `memeloard_backup.zip` file
+- Admin/shell access to the server
+
+### Step 1: Access the Container
+
+If using Docker:
 ```bash
 docker exec -it memelord bash
 ```
 
-### Step 1: Export Users and Groups (on old instance)
-```bash
-# Export users and groups from the old instance
-python3 manage.py dumpdata auth.user --indent 2 > /app/database/users.json
-python3 manage.py dumpdata auth.group --indent 2 > /app/database/groups.json
+### Step 2: Upload and Extract the Backup
 
-# then inspect your mount database volume (old instance) and copy the json files
-# you must copy the json files onto the new instance's mount database volume
+Copy the backup ZIP to the container and extract it:
+
+```bash
+# Copy backup to container (from host)
+docker cp memeloard_backup.zip memelord:/tmp/
+
+# Inside container - extract to temporary location
+cd /tmp
+unzip memeloard_backup.zip -d restore/
+cd restore/
 ```
 
-### Step 2: Import Users and Groups (on new instance)
+### Step 3: Restore Media Files
+
+Copy media files to the correct location:
+
 ```bash
-# Import users and groups into the new instance
-python3 manage.py loaddata /app/database/users.json
-python3 manage.py loaddata /app/database/groups.json
+# Copy media files to MEDIA_ROOT
+cp -r media/* /opt/app/media/
+
+# Verify files are in place
+ls -la /opt/app/media/memes/
 ```
 
-### Step 3: Restore Media Files (on new instance)
-```bash
-# copy the media_backup.zip onto the mount volume and move it
-mv /app/database/media_backup.zip /app/media/.
-# extract it
-cd /app/media && unzip media_backup.zip
+### Step 4: Load Database Fixtures
 
-# This will create:
-# - memes/user_1/...
-# - memes/user_2/...
-# - metadata.json
+**CRITICAL:** Load fixtures in the exact order below to respect foreign key dependencies.
+
+```bash
+# Navigate to your Django project
+cd /opt/app
+
+# 1. Load groups (no dependencies)
+python3 manage.py loaddata /tmp/restore/fixtures/groups.json
+
+# 2. Load users (depends on groups)
+python3 manage.py loaddata /tmp/restore/fixtures/users.json
+
+# 3. Load tags (no dependencies)
+python3 manage.py loaddata /tmp/restore/fixtures/tags.json
+
+# 4. Load media (depends on users)
+python3 manage.py loaddata /tmp/restore/fixtures/media.json
+
+# 5. Load comments (depends on media and users)
+python3 manage.py loaddata /tmp/restore/fixtures/comments.json
 ```
 
-### Step 4: Import Media Metadata (on new instance)
+> [!IMPORTANT]
+> **Loading order matters!** Always follow: groups → users → tags → media → comments
+
+### Step 5: Generate Thumbnails (Optional)
+
+Thumbnails are not exported and can be manually re-created:
+
 ```bash
-# Load the media records into the database
-cd /app
-python3 manage.py loaddata /app/media/metadata.json
+python3 manage.py generate_thumbnails
 ```
 
-### Important Notes
+> [!TIP]
+> On each container start, an automatic thumbnail creation process is running. So there is no need to manually create thumbnails
 
-- Order matters: Always import users before importing media metadata, as media records reference user accounts
-- Tip: If you are also using Tags and Albums, export and import those before the media:
+### Step 6: Clean Up
+
 ```bash
-python3 manage.py dumpdata myapp.tag myapp.album --indent 2 > tags_albums.json
-python3 manage.py loaddata tags_albums.json
+# Remove temporary files
+rm -rf /tmp/restore/
+rm /tmp/memeloard_backup.zip
+```
+---
+
+## Troubleshooting
+
+### Foreign Key Errors
+
+**Problem:** `IntegrityError: FOREIGN KEY constraint failed`
+
+**Solution:**
+- Ensure you loaded fixtures in the correct order (groups → users → tags → media → comments)
+- Check that all referenced objects exist before loading dependent fixtures
+- Use `--ignorenonexistent` flag if some references are intentionally missing
+
+### Duplicate Key Errors
+
+**Problem:** `IntegrityError: UNIQUE constraint failed`
+
+**Solution:**
+- IDs in fixtures conflict with existing database records
+- Either restore to a fresh database, or manually edit fixture files to use different IDs
+- Consider exporting existing data before importing new fixtures
+
+### Missing Files
+
+**Problem:** Media records exist but files are missing (broken images)
+
+**Solution:**
+- Verify `MEDIA_ROOT` setting matches extraction location
+- Check file permissions (should be readable by web server: `644` for files, `755` for directories)
+- Ensure storage backend configuration matches original instance
+- Re-extract media files from backup ZIP
+
+### Permission Denied
+
+**Problem:** Cannot write files during extraction
+
+**Solution:**
+```bash
+# Fix media directory permissions
+chown -R www-data:www-data /app/media/
+chmod -R 755 /app/media/
 ```
