@@ -133,6 +133,22 @@ If a reverse proxy is used, you must set:
 
 Please check out the supported environment variables above for more information.
 
+# Enabling Public Feed
+
+A public feed can be enabled using the environment variable:
+
+````
+- ENABLE_PUBLIC_FEED=True
+````
+
+This will ask authenticated users during meme upload whether the meme shall be public. If selected to be public, a second approval modal is displayed to the user in the final step, indicating the risks. Once uploaded, the meme is public.
+
+Public memes are displayed both in authenticated feeds for logged-in users as well as on the public feed on `/public` for anonymous users. The endpoint can be browsed by logged-in users too but does not provide benefits.
+
+Anonymous users cannot inspect comments. They just see the image as well as upload date and author.
+
+In case a meme was uploaded as public by accident, it must be deleted by the author to reverse the action.
+
 # Troubleshooting
 
 ## Container Error Logging
